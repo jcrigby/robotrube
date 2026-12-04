@@ -1,6 +1,6 @@
 # robotrube
 
-Rube the Robot is the one robot employee of Geno Labs. Rube is trained
+Rube the Robot is the one robot employee of JENO Labs. Rube is trained
 with reinforcement learning to do woodworking the way a person does it,
 with ordinary shop tools rather than CNC or laser.
 
