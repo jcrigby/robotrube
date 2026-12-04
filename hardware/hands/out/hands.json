@@ -1,0 +1,18 @@
+{
+  "wheel_x_mm": 35.0,
+  "wheel_r_mm": 25.0,
+  "axle_z_mm": 37.0,
+  "motor_under_mm": 3.8500000000000014,
+  "arm_under_mm": 10.0,
+  "hinge_block_under_mm": 15.0,
+  "shaft_tip_x_mm": 29.200000000000003,
+  "rim_speed_fastest_turn_mm_s": 73.3,
+  "rpm_fastest_turn": 28.0,
+  "rpm_fastest_feed": 2.29,
+  "rim_mm_per_step_16_microsteps": 0.049,
+  "downforce_per_wheel_n": 11.9,
+  "camera_to_blade_mm": 137.9,
+  "camera_look_down_deg": 46.5,
+  "blank_mm": 200.0,
+  "bridge_span_mm": 570.0
+}
