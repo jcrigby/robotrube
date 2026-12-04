@@ -32,8 +32,9 @@ This repo starts with a simulation of that job.
 - **Reward.** Length of line newly followed (kerf centre within 0.3 mm,
   so cutting across a corner earns nothing for what it skips), minus
   squared error, minus a little for pivot time and blade twist. A snapped
-  blade or wandering 3 mm off ends the run; following 99% of the line
-  ends it with a bonus.
+  blade or wandering 3 mm off ends the run; cutting all the way round
+  until the kerf meets its own start frees the tile and ends it with a
+  bonus.
 
 All the numbers are in `SawConfig`. They are reasonable guesses for a #5
 blade in 12 mm hardwood, not measurements yet.
@@ -42,7 +43,8 @@ The tile is ported from
 [offkilter](https://github.com/jcrigby/offkilter)'s
 `crates/ok-sketch/src/spectre.rs` (`SPECTRE` and `curved_tile` with
 `Curve::Arc`): 9 mm edge and arc bulge 0.3, as in its `spectre-box`
-example.
+example, and matches the Rust output point for point. It is the sharp
+tile: the box top's router-bit fillets and 0.7 mm gap are not applied.
 
 ## Baseline
 
@@ -53,12 +55,12 @@ curve and pivot rate), as a person learns them at the saw.
 
 Means over 10 seeds (`python run_demo.py out`):
 
-| Policy | Finished | Blade snapped | Line followed | Mean error (mm) | Worst gap to line (mm) | Corner bite into piece (mm) | Time (s) |
+| Policy | Tile freed | Blade snapped | Line followed | Mean error (mm) | Worst gap to line (mm) | Corner bite into piece (mm) | Time (s) |
 |---|---|---|---|---|---|---|---|
-| Pursuit + pivot at corners | 10/10 | 0/10 | 99.5% | 0.10 | 0.4 | 0.67 | 46 |
-| Same, but feeding fast | 10/10 | 0/10 | 99.6% | 0.10 | 0.4 | 0.70 | 34 |
+| Pursuit + pivot at corners | 10/10 | 0/10 | 99.7% | 0.10 | 0.4 | 0.67 | 46 |
+| Same, but feeding fast | 10/10 | 0/10 | 99.7% | 0.10 | 0.4 | 0.70 | 34 |
 | Pursuit only, never stops to pivot | 0/10 | 0/10 | 11.8% | 0.88 | 26.8 | 1.17 | 12 |
-| Pursuit + pivot, ignoring blade limits | 7/10 | 3/10 | 88.2% | 0.11 | 5.2 | 0.66 | 39 |
+| Pursuit + pivot, ignoring blade limits | 8/10 | 2/10 | 88.3% | 0.10 | 5.1 | 0.66 | 38 |
 | Random actions | 0/10 | 0/10 | 1.8% | 1.08 | 36.9 | 0.32 | 2 |
 
 The baseline follows the line well, but every pivot leaves a round hole
@@ -71,6 +73,7 @@ corners in the waste the way experienced scroll sawyers do.
 ```sh
 pip install -r requirements.txt
 python run_demo.py out                    # scores, PNGs, replays
+python -m pytest tests                    # tile geometry, and that a finished run really frees the tile
 python export_web.py out web/replays.json # data for the replay page
 cd web && python -m http.server           # open http://localhost:8000
 ```

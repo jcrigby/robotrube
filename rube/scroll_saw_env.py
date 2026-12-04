@@ -29,8 +29,9 @@ the blade's frame instead, for fast RL experiments.
 Reward: length of line newly followed (kerf centre within 0.3 mm of
 it, so cutting across a corner earns nothing for the part skipped), minus squared error from the line,
 minus extra for pivot time and blade load; a broken blade or wandering
-off the line ends the episode with a penalty, closing the loop ends it
-with a bonus.
+off the line ends the episode with a penalty; cutting all the way round
+until the kerf meets its own start frees the tile and ends it with a
+bonus.
 """
 
 from __future__ import annotations
@@ -182,6 +183,7 @@ class ScrollSawEnv(gym.Env):
         self.omega = 0.0
         self.load = 0.0
         self.broken = False
+        self.freed = False
         self.kerf_pts = [self.p.copy()]
         self.kerf_r = [c.kerf / 2]
         if not hasattr(self, "_ws_line"):
@@ -263,9 +265,13 @@ class ScrollSawEnv(gym.Env):
         elif abs(err) > c.off_line_limit:
             terminated = True
             reward -= c.break_penalty
-        elif self.covered.mean() >= 0.99 and self.progress >= self.perimeter - 1.0:
+        elif self._closed(r_kerf):
+            # The kerf has come back round into where it started: the
+            # tile is free. The bonus is scaled by how much of the line
+            # was really followed on the way.
+            self.freed = True
             terminated = True
-            reward += c.finish_bonus
+            reward += c.finish_bonus * float(self.covered.mean())
         truncated = self.t >= c.max_time
 
         self.log.append(
@@ -278,10 +284,18 @@ class ScrollSawEnv(gym.Env):
         )
         return self._obs(), float(reward), terminated, truncated, self._info()
 
+    def _closed(self, r_kerf: float) -> bool:
+        """Has the kerf met its own start, after going round the tile?"""
+        if self.progress < 0.5 * self.perimeter:
+            return False
+        start = np.array(self.kerf_pts[:6])
+        gap = np.linalg.norm(start - self.p, axis=1).min()
+        return bool(gap < r_kerf + self.cfg.kerf / 2 - 0.05)
+
     def _info(self):
         return dict(
             progress=self.progress, perimeter=self.perimeter, covered=float(self.covered.mean()), err=self.err,
-            broken=self.broken, t=self.t, load=self.load,
+            broken=self.broken, freed=self.freed, t=self.t, load=self.load,
         )
 
     # -- observation ------------------------------------------------------

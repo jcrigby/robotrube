@@ -47,7 +47,7 @@ def score(env: ScrollSawEnv, total: float, info: dict) -> dict:
     r = np.array([l["r"] for l in env.log])
     into_piece = np.maximum(0, r - e - c.kerf / 2)     # past the nominal half kerf, into the tile
     into_waste = np.maximum(0, r + e - c.kerf / 2)     # into the neighbour (or waste)
-    done = info["covered"] >= 0.99 and info["progress"] >= env.perimeter - 1.0
+    done = info["freed"]
     return dict(
         finished=bool(done),
         broken=bool(info["broken"]),
