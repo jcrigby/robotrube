@@ -31,7 +31,7 @@ h3{font-size:19px;margin-bottom:4px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .side{display:flex;flex-direction:column;gap:14px}
 .cam{position:relative;aspect-ratio:1;background:#111;border-radius:6px;overflow:hidden}
-.cam canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.cam canvas{width:100%;height:100%;image-rendering:pixelated;display:block;transform:rotate(180deg)}
 .cap{font-size:14px;color:#b9b6b0}
 .gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
 .g{font-size:14px;color:#b9b6b0}
@@ -69,11 +69,11 @@ ol{padding-left:1.2em}li{margin-bottom:6px}
 <section class="band saw">
 <div class="wrap">
 <h1>Rube at the scroll saw</h1>
-<p class="lede">A simulated first job: cut one curved spectre tile (9 mm edge, from offkilter's spectre box top) told only to trace the line on the paper. Watching through a 48 pixel camera, a hand-written policy finishes 10 runs out of 10 and stays about 0.1 mm off the line, but every corner pivot bites up to 0.7 mm into the piece. That bite is the first thing RL training needs to beat.</p>
+<p class="lede">A simulated first job: cut one curved spectre tile (9 mm edge, from offkilter's spectre box top) told only to trace the line on the paper. Watching through a 48 pixel camera, a hand-written policy frees the tile in 10 runs out of 10 and stays about 0.1 mm off the line, but every corner pivot bites up to 0.7 mm into the piece. That bite is the first thing RL training needs to beat.</p>
 <div class="stage">
 <div class="fig" id="figbox"><canvas id="table" aria-label="Scroll saw table from above, with the workpiece moving under the fixed blade"></canvas></div>
 <div class="side">
-<div><div class="cam"><canvas id="cam" width="48" height="48" aria-label="Rube's camera view"></canvas></div><div class="cap">What Rube sees: 48 × 48 px, 12 mm across, turned so the blade cuts down the image.</div></div>
+<div><div class="cam"><canvas id="cam" width="48" height="48" aria-label="Rube's camera view"></canvas></div><div class="cap">What Rube sees: the dashed box, 48 × 48 px and 12 mm across, turned half a turn so the cut advances up the image. Redrawn here from the replay.</div></div>
 <div class="gauges">
 <div class="g">Feed<b id="gv">0 mm/s</b><div class="meter"><i id="mv"></i></div></div>
 <div class="g">Turning<b id="gw">0°/s</b><div class="meter"><i id="mw"></i></div></div>
@@ -98,8 +98,8 @@ ol{padding-left:1.2em}li{margin-bottom:6px}
 <div class="wrap">
 <h2>Respecting the blade is what makes the cut work</h2>
 <p style="max-width:70ch;margin:0 0 14px">Ten seeds per policy, each with its own grain wander. Every policy sees the same camera; they differ only in what they know about the saw.</p>
-<div class="scroll"><table id="score"><thead><tr><th>Policy</th><th>Finished</th><th>Blade snapped</th><th>Line followed</th><th>Mean error</th><th>Worst gap to line</th><th>Corner bite into piece</th><th>Time</th></tr></thead><tbody></tbody></table></div>
-<p class="note">Means over 10 seeds. Click a row to replay it. Corner bite is how far past the half kerf the cut reaches into the tile, mostly from the round hole a pivot leaves.</p>
+<div class="scroll"><table id="score"><thead><tr><th>Policy</th><th>Tile freed</th><th>Blade snapped</th><th>Line followed</th><th>Mean error</th><th>Worst gap to line</th><th>Corner bite into piece</th><th>Time</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Means over 10 seeds. Click a row to replay it. A tile counts as freed when the kerf closes on its own start. Corner bite is how far past the half kerf the cut reaches into the tile, mostly from the round hole a pivot leaves.</p>
 </div>
 </section>
 
@@ -110,7 +110,7 @@ ol{padding-left:1.2em}li{margin-bottom:6px}
 <div><h3>The saw</h3><p>The blade is fixed. Rube can only push the blank into it and turn the blank about it. The blade cuts only where its teeth face, so the kerf can't move sideways. It follows the teeth no tighter than a 2.5 mm radius while feeding, or comes round at up to 90°/s in a pivot with the feed stopped, which sweeps a 1.4 mm hole. Turning the blank faster than that twists the blade, and 20° of twist snaps it. The blade also drifts 2° off where it points, and grain adds wander that grows with feed speed.</p></div>
 <div><h3>What Rube sees</h3><p>A 48 × 48 greyscale camera centred on the blade, 0.25 mm a pixel: paper, the printed line, and black kerf where it has already cut. Plus its own last feed and turn. Nothing about the tile's shape, where the corners are or which side is waste. For quick RL experiments there's also a "state" mode that hands over look-ahead points on the line.</p></div>
 <div><h3>What Rube can do</h3><p>Two numbers each 1/20 s: feed from 0 to 6 mm/s, and turn rate up to 120°/s either way. A person at the saw does exactly these two things with their hands.</p></div>
-<div><h3>What counts as good</h3><p>Reward is the length of line newly followed (kerf centre within 0.3 mm, so cutting across a corner earns nothing for what it skips), minus squared error from the line, minus a little for time spent pivoting and for blade twist. A snapped blade or wandering 3 mm off ends the run with a penalty; following 99% of the line ends it with a bonus.</p></div>
+<div><h3>What counts as good</h3><p>Reward is the length of line newly followed (kerf centre within 0.3 mm, so cutting across a corner earns nothing for what it skips), minus squared error from the line, minus a little for time spent pivoting and for blade twist. A snapped blade or wandering 3 mm off ends the run with a penalty; cutting all the way round until the kerf meets its own start frees the tile and ends the run with a bonus.</p></div>
 </div>
 </div>
 </section>
@@ -154,7 +154,10 @@ function setRun(n) {
 // Coverage per frame, from the line samples, computed once per run.
 let cov = [];
 function coverage() {
-  const L = D.meta.line, n = L.length, hit = new Uint8Array(n), out = [];
+  // the line resampled to about 0.1 mm, as the simulator scores it
+  const P = D.meta.line, L = [];
+  P.forEach((p, j) => { const q = P[(j + 1) % P.length]; for (let m = 0; m < 5; m++) L.push([p[0] + (q[0] - p[0]) * m / 5, p[1] + (q[1] - p[1]) * m / 5]); });
+  const n = L.length, hit = new Uint8Array(n), out = [];
   let c = 0;
   for (let k = 0; k < R.x.length; k++) {
     for (let j = 0; j < n; j++) {
