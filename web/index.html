@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rube at the scroll saw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a lab notebook from a one-robot woodshop, plain and exact
+   IDEA the scroll saw table seen from above, blade fixed, the paper pattern on a maple blank moving under it
+   PICTURE the live replay: workpiece fed and turned past the blade, kerf growing, with Rube's 48 px camera beside it
+   COLOUR cast iron field for the saw, maple and paper for the work, black kerf, safety orange for errors and the blade
+   TYPE Barlow Semi Condensed 700 + Barlow
+   LAYOUT laptop: saw view left, camera and gauges right, controls under; phone: title, saw, camera, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#151618);--ink:light-dark(#1b1c1e,#ecebe8);--mute:light-dark(#5d5a55,#a9a6a0);--rule:light-dark(#d9d3c9,#34363a);--iron:#2d3033;--iron2:#3a3e42;--maple:#e6c896;--paper:#fbfaf6;--accent:#e4572e;--ok:#2f7d5b;--panel:light-dark(#ffffff,#1e2023)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:4px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.saw{background:var(--iron);color:#ecebe8}
+.saw .lede{color:#cfccc6;max-width:70ch;margin:10px 0 22px}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.fig{position:relative;min-height:420px;background:var(--iron2);border-radius:6px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+.cam{position:relative;aspect-ratio:1;background:#111;border-radius:6px;overflow:hidden}
+.cam canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.cap{font-size:14px;color:#b9b6b0}
+.gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.g{font-size:14px;color:#b9b6b0}
+.g b{display:block;font:600 22px/1.1 "Barlow Semi Condensed",sans-serif;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:6px;background:#4a4e53;border-radius:3px;margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--maple)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button,select{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #6a6e73;background:#3f4347;color:#fff;cursor:pointer}
+button:hover,select:hover{background:#4b5055}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#play{background:var(--accent);border-color:var(--accent);min-width:96px}
+input[type=range]{flex:1 1 200px;accent-color:var(--accent);height:44px}
+.status{font-size:15px;color:#fff;min-height:1.5em;margin-top:8px}
+.status.bad{color:#ffb39c}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tr.sel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+td.good{color:var(--ok);font-weight:600}td.bad{color:var(--accent);font-weight:600}
+.note{color:var(--mute);font-size:14px;margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 32px}
+.cols p{margin:0}
+.spec td{white-space:normal}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px;font-size:14px;overflow-x:auto}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+ol{padding-left:1.2em}li{margin-bottom:6px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.fig{min-height:360px}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}.cam{max-width:320px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+</head>
+<body>
+<section class="band saw">
+<div class="wrap">
+<h1>Rube at the scroll saw</h1>
+<p class="lede">A simulated first job: cut one curved spectre tile (9 mm edge, from offkilter's spectre box top) told only to trace the line on the paper. Watching through a 48 pixel camera, a hand-written policy finishes 10 runs out of 10 and stays about 0.1 mm off the line, but every corner pivot bites up to 0.7 mm into the piece. That bite is the first thing RL training needs to beat.</p>
+<div class="stage">
+<div class="fig" id="figbox"><canvas id="table" aria-label="Scroll saw table from above, with the workpiece moving under the fixed blade"></canvas></div>
+<div class="side">
+<div><div class="cam"><canvas id="cam" width="48" height="48" aria-label="Rube's camera view"></canvas></div><div class="cap">What Rube sees: 48 × 48 px, 12 mm across, turned so the blade cuts down the image.</div></div>
+<div class="gauges">
+<div class="g">Feed<b id="gv">0 mm/s</b><div class="meter"><i id="mv"></i></div></div>
+<div class="g">Turning<b id="gw">0°/s</b><div class="meter"><i id="mw"></i></div></div>
+<div class="g">Off the line<b id="ge">0.00 mm</b><div class="meter"><i id="me"></i></div></div>
+<div class="g">Blade twist<b id="gl">0%</b><div class="meter"><i id="ml"></i></div></div>
+<div class="g">Time<b id="gt">0.0 s</b></div>
+<div class="g">Line followed<b id="gc">0%</b></div>
+</div>
+</div>
+</div>
+<div class="controls">
+<button id="play" type="button">Play</button>
+<select id="run" aria-label="Policy to replay"></select>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option></select>
+<input id="scrub" type="range" min="0" max="0" value="0" aria-label="Replay position">
+</div>
+<div class="status" id="status">Loading the replays…</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Respecting the blade is what makes the cut work</h2>
+<p style="max-width:70ch;margin:0 0 14px">Ten seeds per policy, each with its own grain wander. Every policy sees the same camera; they differ only in what they know about the saw.</p>
+<div class="scroll"><table id="score"><thead><tr><th>Policy</th><th>Finished</th><th>Blade snapped</th><th>Line followed</th><th>Mean error</th><th>Worst gap to line</th><th>Corner bite into piece</th><th>Time</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Means over 10 seeds. Click a row to replay it. Corner bite is how far past the half kerf the cut reaches into the tile, mostly from the round hole a pivot leaves.</p>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>How the simulation works</h2>
+<div class="cols">
+<div><h3>The saw</h3><p>The blade is fixed. Rube can only push the blank into it and turn the blank about it. The blade cuts only where its teeth face, so the kerf can't move sideways. It follows the teeth no tighter than a 2.5 mm radius while feeding, or comes round at up to 90°/s in a pivot with the feed stopped, which sweeps a 1.4 mm hole. Turning the blank faster than that twists the blade, and 20° of twist snaps it. The blade also drifts 2° off where it points, and grain adds wander that grows with feed speed.</p></div>
+<div><h3>What Rube sees</h3><p>A 48 × 48 greyscale camera centred on the blade, 0.25 mm a pixel: paper, the printed line, and black kerf where it has already cut. Plus its own last feed and turn. Nothing about the tile's shape, where the corners are or which side is waste. For quick RL experiments there's also a "state" mode that hands over look-ahead points on the line.</p></div>
+<div><h3>What Rube can do</h3><p>Two numbers each 1/20 s: feed from 0 to 6 mm/s, and turn rate up to 120°/s either way. A person at the saw does exactly these two things with their hands.</p></div>
+<div><h3>What counts as good</h3><p>Reward is the length of line newly followed (kerf centre within 0.3 mm, so cutting across a corner earns nothing for what it skips), minus squared error from the line, minus a little for time spent pivoting and for blade twist. A snapped blade or wandering 3 mm off ends the run with a penalty; following 99% of the line ends it with a bonus.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap cols">
+<div>
+<h2>What's next</h2>
+<ol>
+<li>Train a policy with PPO on the camera env and see if it learns to loop around outside corners in the waste instead of pivoting, the way experienced scroll sawyers do.</li>
+<li>Cut a whole board: the box top's 25 tiles in one sheet, where each kerf is the gap between two pieces and the order of cuts matters.</li>
+<li>Calibrate against the real DeWalt: blade width, kerf, drift and feed limits measured on scrap, and a printed test pattern of curves and corners.</li>
+<li>Then the hardware question: how Rube holds and turns the blank, which sets the real action limits.</li>
+</ol>
+</div>
+<div>
+<h2>Run it</h2>
+<pre><code>pip install gymnasium numpy matplotlib
+python run_demo.py out        # scores + PNGs + replays
+python export_web.py out web/replays.json</code></pre>
+<p class="note">Code: <code>rube/spectre.py</code> (tile ported from offkilter's <code>spectre.rs</code>, arc curve, bulge 0.3), <code>rube/scroll_saw_env.py</code> (the Gymnasium env), <code>rube/baseline.py</code> (camera-only pursuit policy). All numbers here come from that run.</p>
+</div>
+</div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+let D = null, R = null, name = 'baseline', i = 0, playing = false, last = 0, acc = 0;
+const fmt = (x, n) => Number(x).toFixed(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setRun(n) {
+  name = n; R = D.runs[n]; i = 0;
+  $('run').value = n;
+  $('scrub').max = R.x.length - 1; $('scrub').value = 0;
+  for (const tr of document.querySelectorAll('#score tbody tr')) tr.classList.toggle('sel', tr.dataset.n === n);
+  coverage(); draw();
+}
+
+// Coverage per frame, from the line samples, computed once per run.
+let cov = [];
+function coverage() {
+  const L = D.meta.line, n = L.length, hit = new Uint8Array(n), out = [];
+  let c = 0;
+  for (let k = 0; k < R.x.length; k++) {
+    for (let j = 0; j < n; j++) {
+      if (!hit[j] && Math.hypot(L[j][0] - R.x[k], L[j][1] - R.y[k]) < 0.3) { hit[j] = 1; c++; }
+    }
+    out.push(c / n);
+  }
+  cov = out;
+}
+
+// Workpiece frame to screen: blade at (cx,cy), teeth (psi) pointing down the screen.
+function xf(k, cx, cy, s) {
+  const px = R.x[k], py = R.y[k], ps = R.psi[k], fx = Math.cos(ps), fy = Math.sin(ps);
+  return (qx, qy) => { const dx = qx - px, dy = qy - py, a = dx*fx + dy*fy, b = dx*fy - dy*fx; return [cx - b*s, cy + a*s]; };
+}
+
+function paint(ctx, W, H, s, k, cam) {
+  const cx = W/2, cy = H/2, T = xf(k, cx, cy, s), L = D.meta.line;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of L) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const poly = (pts, m) => { ctx.beginPath(); pts.forEach((p, j) => { const [u, v] = T(p[0], p[1]); j ? ctx.lineTo(u, v) : ctx.moveTo(u, v); }); ctx.closePath(); };
+  ctx.fillStyle = cam ? '#3b3f44' : '#2b2e31'; ctx.fillRect(0, 0, W, H);
+  if (!cam) { // throat plate around the blade
+    ctx.fillStyle = '#4a4f55'; ctx.beginPath(); ctx.arc(cx, cy, 9*s, 0, 7); ctx.fill();
+  }
+  const m = 6, b2 = 5.2;
+  poly([[x0-m,y0-m],[x1+m,y0-m],[x1+m,y1+m],[x0-m,y1+m]]); ctx.fillStyle = cam ? '#8c8c8c' : '#e6c896'; ctx.fill();
+  poly([[x0-b2,y0-b2],[x1+b2,y0-b2],[x1+b2,y1+b2],[x0-b2,y1+b2]]); ctx.fillStyle = cam ? '#e6e6e6' : '#fbfaf6'; ctx.fill();
+  poly(L); ctx.strokeStyle = cam ? '#5a5a5a' : '#555'; ctx.lineWidth = Math.max(1, D.meta.config.line_width*s); ctx.lineJoin = 'round'; ctx.stroke();
+  // kerf so far
+  ctx.strokeStyle = cam ? '#0a0a0a' : '#16181a'; ctx.fillStyle = ctx.strokeStyle; ctx.lineCap = 'round';
+  for (let j = 1; j <= k; j++) {
+    const [u0, v0] = T(R.x[j-1], R.y[j-1]), [u1, v1] = T(R.x[j], R.y[j]);
+    ctx.lineWidth = Math.max(1, 2*R.r[j]*s);
+    ctx.beginPath(); ctx.moveTo(u0, v0); ctx.lineTo(u1, v1); ctx.stroke();
+    if (R.pivot[j]) { ctx.beginPath(); ctx.arc(u1, v1, R.r[j]*s, 0, 7); ctx.fill(); }
+  }
+  if (!cam) {
+    const fov = D.meta.config.cam_px * D.meta.config.cam_mm_per_px * s;
+    ctx.strokeStyle = '#e4572e'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - fov/2, cy - fov/2, fov, fov); ctx.setLineDash([]);
+    // blade: 1.4 mm front to back, teeth toward the bottom (toward Rube)
+    const bw = D.meta.config.blade_width*s, bt = Math.max(2, D.meta.config.kerf*s*0.8);
+    ctx.fillStyle = R.load[k] > 2.5 ? '#ff3b1f' : '#e4572e'; ctx.fillRect(cx - bt/2, cy - bw*0.75, bt, bw);
+    ctx.font = '14px Barlow, sans-serif'; ctx.fillStyle = '#cfccc6'; ctx.textAlign = 'center';
+    ctx.fillText('Rube feeds from this side', cx, H - 12);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e4572e'; ctx.fillText('camera view', cx + fov/2 + 6, cy + fov/2);
+  }
+}
+
+const tc = $('table'), cc = $('cam');
+function draw() {
+  if (!R) return;
+  const box = $('figbox'), dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
+  if (tc.width !== Math.round(W*dpr) || tc.height !== Math.round(H*dpr)) { tc.width = Math.round(W*dpr); tc.height = Math.round(H*dpr); }
+  const ctx = tc.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  paint(ctx, W, H, Math.min(W, H) / 62, i, false);
+  const c2 = cc.getContext('2d'); c2.setTransform(1, 0, 0, 1, 0, 0); c2.imageSmoothingEnabled = false;
+  paint(c2, 48, 48, 1 / D.meta.config.cam_mm_per_px, i, true);
+  gauges();
+}
+
+function gauges() {
+  const c = D.meta.config, k = i;
+  $('gv').textContent = fmt(R.v[k], 1) + ' mm/s'; $('mv').style.width = (R.v[k] / c.v_max * 100) + '%';
+  const wd = R.w[k] * 180 / Math.PI;
+  $('gw').textContent = (R.pivot[k] ? 'pivot ' : '') + fmt(Math.abs(wd), 0) + '°/s'; $('mw').style.width = Math.min(100, Math.abs(wd) / c.omega_max_deg * 100) + '%';
+  $('ge').textContent = fmt(Math.abs(R.err[k]), 2) + ' mm'; $('me').style.width = Math.min(100, Math.abs(R.err[k]) / 0.6 * 100) + '%';
+  $('me').style.background = Math.abs(R.err[k]) > 0.25 ? 'var(--accent)' : 'var(--maple)';
+  const tw = R.load[k] / c.load_break; $('gl').textContent = fmt(Math.min(100, tw*100), 0) + '%';
+  $('ml').style.width = Math.min(100, tw*100) + '%'; $('ml').style.background = tw > 0.6 ? 'var(--accent)' : 'var(--maple)';
+  $('gt').textContent = fmt((k + 1) * c.dt, 1) + ' s';
+  $('gc').textContent = fmt(cov[k] * 100, 0) + '%';
+  $('scrub').value = k;
+  const sc = R.score, st = $('status'), end = k === R.x.length - 1;
+  st.classList.toggle('bad', end && !sc.finished);
+  st.textContent = end
+    ? (sc.finished ? `Done: tile cut out in ${fmt(sc.time_s,1)} s, ${fmt(sc.line_followed*100,1)}% of the line followed, mean error ${fmt(sc.mean_abs_err_mm,2)} mm.`
+       : sc.broken ? `Blade snapped after ${fmt(sc.time_s,1)} s: the blank was turned faster than the kerf could follow.`
+       : `Gave up after ${fmt(sc.time_s,1)} s: the kerf wandered ${fmt(sc.max_abs_err_mm,1)} mm off the line.`)
+    : `${R.label}, seed ${R.seed}.`;
+}
+
+function tick(t) {
+  if (!playing) return;
+  const dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
+  acc += dt * Number($('speed').value) / D.meta.config.dt;
+  const n = Math.floor(acc); acc -= n;
+  if (n) { i = Math.min(R.x.length - 1, i + n); draw(); }
+  if (i >= R.x.length - 1) { playing = false; $('play').textContent = 'Replay'; return; }
+  requestAnimationFrame(tick);
+}
+function play() {
+  if (i >= R.x.length - 1) i = 0;
+  playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play';
+  if (playing) { last = 0; acc = 0; requestAnimationFrame(tick); }
+}
+
+function table() {
+  const rows = Object.entries(D.summary).map(([n, s]) => {
+    const m = s.mean_over_10_seeds, fin = parseInt(m.finished), brk = parseInt(m.broken);
+    const cls = (v, good, bad) => v <= good ? 'good' : v >= bad ? 'bad' : '';
+    return `<tr data-n="${esc(n)}" style="cursor:pointer"><td>${esc(s.label)}</td>
+      <td class="${fin === 10 ? 'good' : fin < 5 ? 'bad' : ''}">${esc(m.finished)}</td>
+      <td class="${brk ? 'bad' : ''}">${esc(m.broken)}</td>
+      <td>${fmt(m.line_followed*100, 1)}%</td>
+      <td class="${cls(m.mean_abs_err_mm, 0.12, 0.5)}">${fmt(m.mean_abs_err_mm, 2)} mm</td>
+      <td class="${cls(m.worst_missed_line_mm, 0.5, 2)}">${fmt(m.worst_missed_line_mm, 1)} mm</td>
+      <td class="${cls(m.max_bite_into_piece_mm, 0.3, 0.6)}">${fmt(m.max_bite_into_piece_mm, 2)} mm</td>
+      <td>${fmt(m.time_s, 0)} s</td></tr>`;
+  }).join('');
+  $('score').tBodies[0].innerHTML = rows;
+  for (const tr of document.querySelectorAll('#score tbody tr')) tr.addEventListener('click', () => { playing = false; $('play').textContent = 'Play'; setRun(tr.dataset.n); });
+  $('run').innerHTML = Object.entries(D.runs).map(([n, r]) => `<option value="${esc(n)}">${esc(r.label)}</option>`).join('');
+}
+
+$('play').addEventListener('click', play);
+$('run').addEventListener('change', e => { playing = false; $('play').textContent = 'Play'; setRun(e.target.value); });
+$('scrub').addEventListener('input', e => { i = Number(e.target.value); draw(); });
+const ro = new ResizeObserver(() => draw()); ro.observe($('figbox'));
+
+fetch('replays.json').then(r => r.json()).then(d => {
+  D = d; table(); setRun('baseline');
+  i = Math.round(R.x.length * 0.42); draw();   // open mid-cut
+}).catch(e => { $('status').textContent = 'Could not load the replay data.'; $('status').classList.add('bad'); });
+}
+</script>
+</body>
+</html>
